@@ -1,4 +1,4 @@
-#include "UI/Image.hpp"
+#include "UIImage.hpp"
 
 using namespace Medae::UI;
 

@@ -6,9 +6,8 @@
 #include <string_view>
 #include <vector>
 
-#include <spdlog/spdlog.h>
-
 #include "Assets/Asset.hpp"
+#include "Utils/LoggingMacros.hpp"
 #include "Utils/String.hpp"
 
 using namespace Medae::Assets;
@@ -56,11 +55,11 @@ bool ParseHeader(std::string_view line, const std::string& path) noexcept
 {
 	const auto elements = Medae::Utils::Split(line, ' ');
 	if (elements.size() != 2) {
-		spdlog::error("AssetList has no 'n version' struct on first line (path '{}')", path);
+		SPD_ERRORM("AssetList has no 'n version' struct on first line (path '{}')", path);
 		return false;
 	}
 	if (elements[1] != MALIST_VERSION) {
-		spdlog::error(
+		SPD_ERRORM(
 			"AssetList has version '{}', but only '{}' is supported (path '{}')", elements[1], MALIST_VERSION, path);
 		return false;
 	}
@@ -90,42 +89,42 @@ bool AssetList::ParseAssetLine(std::string_view line, const std::string& path, i
 	static const std::regex kIdRegex{R"([a-zA-Z0-9_-]{1,64})"};
 	const auto lineElementsOpt = Utils::SplitRespectQuotes(line);
 	if (!lineElementsOpt) {
-		spdlog::error("Failed to parse line in AssetList (path '{}', line {})", path, lineNumber);
+		SPD_ERRORM("Failed to parse line in AssetList (path '{}', line {})", path, lineNumber);
 		return false;
 	}
 	const auto& lineElements = *lineElementsOpt;
 	if (lineElements.size() != 3) {
-		spdlog::error("Asset in AssetList has {} arguments, expected 3 (path '{}', line {})", lineElements.size(), path,
+		SPD_ERRORM("Asset in AssetList has {} arguments, expected 3 (path '{}', line {})", lineElements.size(), path,
 			lineNumber);
 		return false;
 	}
 
 	const AssetType assetType = getAssetTypeFromString(lineElements[0]);
 	if (assetType == AssetType::UNKNOWN) {
-		spdlog::error(
+		SPD_ERRORM(
 			"Asset in AssetList has unsupported type '{}' (path '{}', line {})", lineElements[0], path, lineNumber);
 		return false;
 	}
 	if (!std::regex_match(lineElements[1].begin(), lineElements[1].end(), kIdRegex)) {
-		spdlog::error("Asset in AssetList has invalid id '{}' (path '{}', line {})", lineElements[1], path, lineNumber);
+		SPD_ERRORM("Asset in AssetList has invalid id '{}' (path '{}', line {})", lineElements[1], path, lineNumber);
 		return false;
 	}
 	if (!Utils::IsValidRelativePath(lineElements[2])) {
-		spdlog::error(
+		SPD_ERRORM(
 			"Asset in AssetList has invalid path '{}' (path '{}', line {})", lineElements[2], path, lineNumber);
 		return false;
 	}
 
 	auto* list = GetListForType(assetType);
 	if (list == nullptr) {
-		spdlog::error("Asset in AssetList with id '{}' has unsupported type in parser (path '{}', line {})",
+		SPD_ERRORM("Asset in AssetList with id '{}' has unsupported type in parser (path '{}', line {})",
 			lineElements[1], path, lineNumber);
 		return false;
 	}
 
 	const auto [it, inserted] = list->try_emplace(lineElements[1], lineElements[2]);
 	if (!inserted) {
-		spdlog::error(
+		SPD_ERRORM(
 			"Duplicate asset in AssetList with id '{}' (path '{}', line {})", lineElements[1], path, lineNumber);
 		return false;
 	}

@@ -1,6 +1,18 @@
 cmake_minimum_required(VERSION 3.24)
 project(Medae)
 
+if(POLICY CMP0169)
+  cmake_policy(SET CMP0169 OLD)
+endif()
+
+if(POLICY CMP0072)
+    cmake_policy(SET CMP0072 NEW)
+endif()
+
+if(POLICY CMP0167)
+  cmake_policy(SET CMP0167 NEW)
+endif()
+
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 13)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -include cstdint")
 endif()
@@ -14,6 +26,7 @@ set(SODIUM_DISABLE_TESTS ON)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_WARN_DEPRECATED OFF)
 
 include(FetchContent)
 
@@ -167,20 +180,21 @@ add_executable(client
 	Source/Graphics/Window/WindowFactory.cpp
 	Source/Graphics/VulkanRender.cpp
 
-    Source/Assets/Load/MaterialLoad.cpp
-    Source/Assets/Load/ModelLoad.cpp
-    Source/Assets/Load/TextureLoad.cpp
-    Source/Assets/Types/Color4.cpp
-    Source/Assets/Asset.cpp
-    Source/Assets/AssetList.cpp
-    Source/Assets/AssetTraits.cpp
-    Source/Assets/FileHandler.cpp
-    Source/Assets/BinaryFileHandler.cpp
-    Source/Assets/FallbackAssets.cpp
-    Source/Assets/MaterialAsset.cpp
-    Source/Assets/TextureAsset.cpp
-    Source/Assets/ModelAsset.cpp
-    Source/Assets/ResourceManager.cpp
+    Source/Assets/Types/Color4.hpp
+    Source/Assets/Types/Mesh.hpp
+    Source/Assets/Types/MeshNode.hpp
+    Source/Assets/AssetHandle.hpp
+    Source/Assets/Asset.hpp
+    Source/Assets/MaterialAsset.hpp
+    Source/Assets/ModelAsset.hpp
+    Source/Assets/TextureAsset.hpp
+    Source/Assets/AssetTraits.hpp
+    Source/Assets/FileHandler.hpp
+    Source/Assets/BinaryFileHandler.hpp
+    Source/Assets/AssetList.hpp
+    Source/Assets/ResourceManager.hpp
+    Source/Assets/FallbackAssets.hpp
+    Source/Assets/AssetManager.hpp
 
     Source/Utils/String.cpp
     Source/Utils/Compression.cpp

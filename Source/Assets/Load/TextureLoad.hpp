@@ -14,5 +14,4 @@ namespace Medae::Assets {
 
 std::optional<std::tuple<std::string, TextureAsset>> LoadTexture(
 	const std::string& id, const ResourceManager& manager) noexcept;
-
 } // namespace Medae::Assets

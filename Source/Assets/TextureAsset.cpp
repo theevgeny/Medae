@@ -1,8 +1,10 @@
 #include "TextureAsset.hpp"
-#include "Assets/Types/Color4.hpp"
+
 #include <cstddef>
 #include <cstring>
-#include <spdlog/spdlog.h>
+
+#include "Utils/LoggingMacros.hpp"
+#include "Assets/Types/Color4.hpp"
 
 using namespace Medae::Assets;
 
@@ -26,19 +28,9 @@ uint32_t TextureAsset::getMipLevels() noexcept
 	return m_mipLevels;
 }
 
-const std::vector<Color4>& TextureAsset::getCPUTexture() noexcept
+const std::vector<Color4>& TextureAsset::getTexture() noexcept
 {
 	return m_pixels;
-}
-
-const Diligent::ITextureView* TextureAsset::getGPUTexture() noexcept
-{
-	return m_srv;
-}
-
-void TextureAsset::dropFromCPU() noexcept
-{
-	m_pixels.clear();
 }
 
 TextureAsset::TextureAsset(const std::string id) noexcept
@@ -57,20 +49,10 @@ TextureAsset::TextureAsset(uint32_t width, uint32_t height, std::vector<Color4>&
 {
 	size_t pixelCount = width * height;
 	if (pixels.size() != pixelCount) {
-		spdlog::error("TextureAsset::TextureAsset: expected {} pixels, got {} pixels", width * height, pixels.size());
+		SPD_ERRORM("TextureAsset::TextureAsset: expected {} pixels, got {} pixels", width * height, pixels.size());
 		return;
 	}
 	m_height = height;
 	m_width = width;
 	m_pixels.swap(pixels);
-}
-
-void TextureAsset::uploadToGPU(const Graphics::VulkanRender& render) noexcept
-{
-	(void)render;
-}
-
-void TextureAsset::dropFromGPU(const Graphics::VulkanRender& render) noexcept
-{
-	(void)render;
 }

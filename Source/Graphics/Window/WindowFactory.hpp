@@ -6,7 +6,6 @@
 
 namespace Medae::Graphics {
 
-std::shared_ptr<WindowFacade> createWindow(
-	uint32_t width, uint32_t height, const char* name, WindowPropertiesFlags flags);
+std::shared_ptr<WindowFacade> createWindow(uint32_t width, uint32_t height, const char* name, uint16_t flags);
 
 } // namespace Medae::Graphics

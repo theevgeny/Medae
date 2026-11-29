@@ -1,4 +1,5 @@
 #include "BinaryFileHandler.hpp"
+#include "Utils/LoggingMacros.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -8,8 +9,6 @@
 #include <utility>
 #include <vector>
 
-#include <spdlog/spdlog.h>
-
 using namespace Medae::Assets;
 
 BinaryFileHandler::BinaryFileHandler(std::fstream&& file, const std::string& path) noexcept
@@ -18,13 +17,13 @@ BinaryFileHandler::BinaryFileHandler(std::fstream&& file, const std::string& pat
 	m_file.exceptions(std::ios::goodbit);
 
 	if (!m_file.is_open()) {
-		spdlog::error("BinaryFileHandler: stream is not open: {}", m_path);
+		SPD_ERRORM("BinaryFileHandler: stream is not open: {}", m_path);
 		return;
 	}
 
 	m_file.seekg(0, std::ios::end);
 	if (!m_file) {
-		spdlog::error("BinaryFileHandler: cannot determine file size: {}", m_path);
+		SPD_ERRORM("BinaryFileHandler: cannot determine file size: {}", m_path);
 		m_file.clear();
 		return;
 	}
@@ -33,7 +32,7 @@ BinaryFileHandler::BinaryFileHandler(std::fstream&& file, const std::string& pat
 
 	m_file.seekg(0, std::ios::beg);
 	if (!m_file) {
-		spdlog::error("BinaryFileHandler: cannot seek to start: {}", m_path);
+		SPD_ERRORM("BinaryFileHandler: cannot seek to start: {}", m_path);
 		m_file.clear();
 		m_size = 0;
 		return;
@@ -62,7 +61,7 @@ void BinaryFileHandler::ReadRaw(void* dst, std::size_t size) noexcept
 		const auto got = m_file.gcount();
 		m_readPos += static_cast<std::size_t>(got);
 		if (got != static_cast<std::streamsize>(toRead)) {
-			spdlog::error("BinaryFileHandler: read failed at offset {} in: {} (got {} of {} byte(s))", offsetBefore,
+			SPD_ERRORM("BinaryFileHandler: read failed at offset {} in: {} (got {} of {} byte(s))", offsetBefore,
 				m_path, got, toRead);
 			m_file.clear();
 		}
@@ -70,7 +69,7 @@ void BinaryFileHandler::ReadRaw(void* dst, std::size_t size) noexcept
 
 	if (toRead < size) {
 		// Tail is already zero-initialized by the caller.
-		spdlog::error("BinaryFileHandler: requested {} byte(s) at offset {} but only {} available, "
+		SPD_ERRORM("BinaryFileHandler: requested {} byte(s) at offset {} but only {} available, "
 					  "zero-padding {} byte(s): {}",
 			size, offsetBefore, toRead, size - toRead, m_path);
 	}
@@ -107,7 +106,7 @@ std::vector<std::uint8_t> BinaryFileHandler::GetAllBytes() noexcept
 	m_file.clear();
 	m_file.seekg(0, std::ios::beg);
 	if (!m_file) {
-		spdlog::error("BinaryFileHandler: cannot seek to start: {}", m_path);
+		SPD_ERRORM("BinaryFileHandler: cannot seek to start: {}", m_path);
 		m_file.clear();
 		return {};
 	}
@@ -123,7 +122,7 @@ void BinaryFileHandler::ToStart() noexcept
 	m_file.clear();
 	m_file.seekg(0, std::ios::beg);
 	if (!m_file) {
-		spdlog::error("BinaryFileHandler: cannot seek to start: {}", m_path);
+		SPD_ERRORM("BinaryFileHandler: cannot seek to start: {}", m_path);
 		m_file.clear();
 		return;
 	}

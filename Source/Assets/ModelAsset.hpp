@@ -1,31 +1,16 @@
 #pragma once
 
 #include "Asset.hpp"
-#include "Assets/AssetHandle.hpp"
-#include "Common/interface/BasicMath.hpp"
-#include <cstdint>
+#include "Assets/Types/Mesh.hpp"
+#include "Assets/Types/MeshNode.hpp"
 #include <string>
 #include <vector>
 
 namespace Medae::Graphics {
-class VulkanRender;
+class RendererFacade;
 }
 
 namespace Medae::Assets {
-struct Mesh
-{
-	std::vector<Diligent::float3> vertices;
-	std::vector<Diligent::uint3> indices;
-	std::vector<Diligent::float2> uvs;
-	MaterialHandle material;
-};
-struct MeshNode
-{
-	uint32_t index = 0;
-	uint32_t parentIndex = -1;
-	Diligent::float4x4 localTransform;
-	std::vector<uint32_t> meshIndices;
-};
 class ModelAsset : public Asset
 {
 public:
@@ -37,9 +22,7 @@ public:
 	ModelAsset() noexcept = default;
 	~ModelAsset() noexcept = default;
 	ModelAsset(const std::string id) noexcept;
-	void uploadToGPU(const Graphics::VulkanRender& render) noexcept;
-	void dropFromCPU() noexcept;
-	void dropFromGPU(const Graphics::VulkanRender& render) noexcept;
+	void dropFromMemory() noexcept;
 	ModelAsset(const ModelAsset&) noexcept = delete;
 	ModelAsset& operator=(const ModelAsset&) noexcept = delete;
 	ModelAsset(ModelAsset&&) noexcept = default;

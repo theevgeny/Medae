@@ -1,0 +1,17 @@
+#pragma once
+
+#include "../Assets/Types/Color4.hpp"
+#include "../Assets/Types/Mesh.hpp"
+#include "../Assets/Types/MeshNode.hpp"
+#include "../Assets/AssetHandle.hpp"
+#include "../Assets/Asset.hpp"
+#include "../Assets/MaterialAsset.hpp"
+#include "../Assets/ModelAsset.hpp"
+#include "../Assets/TextureAsset.hpp"
+#include "../Assets/AssetTraits.hpp"
+#include "../Assets/FileHandler.hpp"
+#include "../Assets/BinaryFileHandler.hpp"
+#include "../Assets/AssetList.hpp"
+#include "../Assets/ResourceManager.hpp"
+#include "../Assets/FallbackAssets.hpp"
+#include "../Assets/AssetManager.hpp"

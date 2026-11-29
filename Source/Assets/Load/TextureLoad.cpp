@@ -4,12 +4,12 @@
 #include "Assets/ResourceManager.hpp"
 #include "Assets/TextureAsset.hpp"
 #include "Assets/Types/Color4.hpp"
+#include "Utils/LoggingMacros.hpp"
 
 #include <bit>
 #include <cstdint>
 #include <cstring>
 #include <optional>
-#include <spdlog/spdlog.h>
 #include <string>
 #include <tuple>
 
@@ -23,7 +23,7 @@ std::optional<std::tuple<std::string, TextureAsset>> Medae::Assets::LoadTexture(
 {
 	std::optional<BinaryFileHandler> fileOpt = manager.GetBinaryFile(id);
 	if (!fileOpt || !fileOpt->IsValid()) {
-		spdlog::error("LoadTexture: failed to get BinaryFileHandler (id '{}')", id);
+		SPD_ERRORM("Failed to get BinaryFileHandler (id '{}')", id);
 		return std::nullopt;
 	}
 
@@ -38,12 +38,12 @@ std::optional<std::tuple<std::string, TextureAsset>> Medae::Assets::LoadTexture(
 		&stbi_image_free);
 
 	if (!data) {
-		spdlog::error("LoadTexture: failed to load texture from file (path '{}')", file.GetPath());
+		SPD_ERRORM("Failed to load texture from file (path '{}')", file.GetPath());
 		return std::nullopt;
 	}
 	if (width < 1 || height < 1 || width > 4096 || height > 4096 ||
 		!std::has_single_bit(static_cast<uint32_t>(width)) || !std::has_single_bit(static_cast<uint32_t>(height))) {
-		spdlog::error("LoadTexture: invalid texture size {}x{} (path '{}')", file.GetPath(), width, height);
+		SPD_ERRORM("Invalid texture size {}x{} (path '{}')", file.GetPath(), width, height);
 		return std::nullopt;
 	}
 

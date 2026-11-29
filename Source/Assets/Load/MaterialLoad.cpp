@@ -6,6 +6,7 @@
 #include <spdlog/spdlog.h>
 
 #include "Assets/FileHandler.hpp"
+#include "Utils/LoggingMacros.hpp"
 #include "Utils/String.hpp"
 
 using namespace Medae::Assets;
@@ -13,32 +14,32 @@ using namespace Medae::Assets;
 inline bool ParseHeader(std::string_view line, const std::string& id, const std::string& path, std::string& outName)
 {
 	if (line.empty()) {
-		spdlog::error("Material: missing 'n <version> <name>' header (path '{}')", path);
+		SPD_ERRORM("Missing 'n <version> <name>' header (path '{}')", path);
 		return false;
 	}
 
 	const auto tokensOpt = Medae::Utils::SplitRespectQuotes(line);
 	if (!tokensOpt) {
-		spdlog::error("Material: failed to tokenize header (path '{}')", path);
+		SPD_ERRORM("Failed to tokenize header (path '{}')", path);
 		return false;
 	}
 	const auto& tokens = *tokensOpt;
 
 	if (tokens.size() != 3) {
-		spdlog::error("Material has no 'n <version> <name>' header, got {} token(s) (path '{}')", tokens.size(), path);
+		SPD_ERRORM("Material has no 'n <version> <name>' header, got {} token(s) (path '{}')", tokens.size(), path);
 		return false;
 	}
 	if (tokens[0] != "n") {
-		spdlog::error("Material header must start with 'n', got '{}' (path '{}')", tokens[0], path);
+		SPD_ERRORM("Material header must start with 'n', got '{}' (path '{}')", tokens[0], path);
 		return false;
 	}
 	if (tokens[1] != "1.0") {
-		spdlog::error("Material has version '{}', but only '1.0' is supported (path '{}')", tokens[1], path);
+		SPD_ERRORM("Material has version '{}', but only '1.0' is supported (path '{}')", tokens[1], path);
 		return false;
 	}
 	if (tokens[2] != id) {
 		// Not an error: id from AssetList is the source of truth, but the mismatch is worth logging.
-		spdlog::warn("Material header name '{}' differs from id '{}' (path '{}')", tokens[2], id, path);
+		SPD_WARNM("Material header name '{}' differs from id '{}' (path '{}')", tokens[2], id, path);
 	}
 	outName = tokens[2];
 	return true;
@@ -81,7 +82,7 @@ std::optional<std::tuple<std::string, MaterialAsset>> Medae::Assets::LoadMateria
 {
 	auto fileOpt = manager.GetFile(id);
 	if (!fileOpt) {
-		spdlog::error("LoadMaterial: no file registered for material id '{}'", id);
+		SPD_ERRORM("LoadMaterial: no file registered for material id '{}'", id);
 		return std::nullopt;
 	}
 	FileHandler& file = *fileOpt;
@@ -109,7 +110,7 @@ std::optional<std::tuple<std::string, MaterialAsset>> Medae::Assets::LoadMateria
 
 		const auto tokensOpt = Utils::SplitRespectQuotes(clean);
 		if (!tokensOpt) {
-			spdlog::error("LoadMaterial: failed to tokenize line (path '{}', line {})", path, lineNumber);
+			SPD_ERRORM("LoadMaterial: failed to tokenize line (path '{}', line {})", path, lineNumber);
 			return std::nullopt;
 		}
 		const auto& tokens = *tokensOpt;
@@ -121,20 +122,20 @@ std::optional<std::tuple<std::string, MaterialAsset>> Medae::Assets::LoadMateria
 
 		// A second 'n' header in the body is an error: the header was already parsed.
 		if (keyword == "n") {
-			spdlog::error("LoadMaterial: unexpected second 'n' header in body (path '{}', line {})", path, lineNumber);
+			SPD_ERRORM("LoadMaterial: unexpected second 'n' header in body (path '{}', line {})", path, lineNumber);
 			return std::nullopt;
 		}
 
 		auto expectArgs = [&](std::size_t n) -> bool {
 			if (tokens.size() != n + 1) {
-				spdlog::error("LoadMaterial: '{}' expects {} arg(s), got {} (path '{}', line {})", keyword, n,
+				SPD_ERRORM("LoadMaterial: '{}' expects {} arg(s), got {} (path '{}', line {})", keyword, n,
 					tokens.size() - 1, path, lineNumber);
 				return false;
 			}
 			return true;
 		};
 		auto reportBad = [&](std::string_view what) {
-			spdlog::error("LoadMaterial: bad {} (path '{}', line {})", what, path, lineNumber);
+			SPD_ERRORM("LoadMaterial: bad {} (path '{}', line {})", what, path, lineNumber);
 		};
 
 		if (keyword == "albedo" || keyword == "normal" || keyword == "metallicRoughness" || keyword == "occlusion" ||
@@ -237,7 +238,7 @@ std::optional<std::tuple<std::string, MaterialAsset>> Medae::Assets::LoadMateria
 			continue;
 		}
 
-		spdlog::warn("LoadMaterial: unknown keyword '{}' (path '{}', line {})", keyword, path, lineNumber);
+		SPD_WARNM("LoadMaterial: unknown keyword '{}' (path '{}', line {})", keyword, path, lineNumber);
 	}
 
 	return std::make_tuple(std::move(headerName), std::move(material));

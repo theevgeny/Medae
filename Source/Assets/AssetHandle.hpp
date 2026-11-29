@@ -15,10 +15,6 @@ using TextureHandle = AssetHandle<struct TextureTag>;
 using ModelHandle = AssetHandle<struct ModelTag>;
 using AnimationHandle = AssetHandle<struct AnimationTag>;
 using MaterialHandle = AssetHandle<struct MaterialTag>;
-using AnimationControllerHandle = AssetHandle<struct AnimationControllerTag>;
-using SoundHandle = AssetHandle<struct SoundTag>;
-using FragmentShaderHandle = AssetHandle<struct FragmentShaderTag>;
-using VertexShaderHandle = AssetHandle<struct VertexShaderTag>;
-using ComputeShaderHandle = AssetHandle<struct ComputeShaderTag>;
+using PipelineStateHandle = AssetHandle<struct PipelineStateTag>;
 
 } // namespace Medae::Assets

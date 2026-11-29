@@ -1,84 +1,70 @@
-#include "Assets/AssetList.hpp"
-#include "Assets/AssetManagers.hpp"
-#include "Assets/FileHandler.hpp"
-#include "Assets/Load/MaterialLoad.hpp"
-#include "Assets/Load/ModelLoad.hpp"
-#include "Assets/Load/TextureLoad.hpp"
-#include "Assets/MaterialAsset.hpp"
-#include "Assets/ResourceManager.hpp"
-#include "Assets/TextureAsset.hpp"
-
-#include <fstream>
-#include <optional>
-#include <spdlog/logger.h>
-#include <spdlog/spdlog.h>
-#include <string>
-
-using namespace Medae::Assets;
-
 int main(int argc, char** argv) // NOLINT
 {
-	spdlog::set_level(spdlog::level::debug);
+	// auto window = Medae::Graphics::createWindow(640, 480, "test", Medae::Graphics::DEFAULT_WINDOW_PROPERIES_FLAGS);
+	// Medae::Graphics::RendererFacade render{window};
 
-	// Assets test
-	std::fstream file("./assetList.malist");
-	if (!file.is_open()) {
-		spdlog::error("File not open =_)");
-		return 0;
-	}
-	FileHandler fileHandler{std::move(file), "assetList"};
-	AssetList assetList{fileHandler};
-	ResourceManager resourceManager{"./", std::move(assetList)};
-	std::optional<FileHandler> handlerOpt = resourceManager.GetFile("Material:test");
-	if (!handlerOpt) {
-		spdlog::error("Optional is null =_)");
-		return 0;
-	}
+	// render.renderLoop([](const Medae::Graphics::RendererFacade&){});
 
-	FileHandler& handler = *handlerOpt;
 
-	spdlog::info("=== Material raw reading");
-	std::string line = handler.GetLine();
-	while (!line.empty()) {
-		spdlog::info("{}", line);
-		line = handler.GetLine();
-	}
-	spdlog::info("=== Material readed");
+	// spdlog::set_level(spdlog::level::debug);
 
-	AssetManagers assetManagers;
+	// // Assets test
+	// std::fstream file("./assetList.malist");
+	// if (!file.is_open()) {
+	// 	spdlog::error("File not open =_)");
+	// 	return 0;
+	// }
+	// FileHandler fileHandler{std::move(file), "assetList"};
+	// AssetList assetList{fileHandler};
+	// ResourceManager resourceManager{"./", std::move(assetList)};
+	// std::optional<FileHandler> handlerOpt = resourceManager.GetFile("Material:test");
+	// if (!handlerOpt) {
+	// 	spdlog::error("Optional is null =_)");
+	// 	return 0;
+	// }
 
-	LoadTexture("Texture:test", resourceManager);
+	// FileHandler& handler = *handlerOpt;
 
-	std::optional<std::tuple<std::string, TextureAsset>> optMatT = LoadTexture("Texture:test", resourceManager);
-	if (!optMatT) {
-		spdlog::error("Optional is null 2 =_)");
-		return 0;
-	}
-	auto& [idT, assetT] = *optMatT;
-	assetManagers.texture.PushResource(idT, std::move(assetT));
+	// spdlog::info("=== Material raw reading");
+	// std::string line = handler.GetLine();
+	// while (!line.empty()) {
+	// 	spdlog::info("{}", line);
+	// 	line = handler.GetLine();
+	// }
+	// spdlog::info("=== Material readed");
 
-	spdlog::info("=== Parsing material");
-	std::optional<std::tuple<std::string, MaterialAsset>> optMat =
-		LoadMaterial("Material:test", resourceManager, assetManagers);
-	if (!optMat) {
-		spdlog::error("Optional is null 2 =_)");
-		return 0;
-	}
-	auto& [id, asset] = *optMat;
+	// AssetManagers assetManagers;
 
-	spdlog::info(
-		"albedo {} g{}\nnormal {} g{}\nmetallicRoughness {} g{}\nocclusion {} g{}\nemissive {} g{}\nbaseColorFactor "
-		"{}\nmetallicFactor {}\nroughnessFactor {}\nemissiveFactor {}\nnormalScale {}\nocclusionStrength "
-		"{}\nalphaCutoff {}\nalphaMode {}\ndoubleSided {}",
-		asset.albedo.index, asset.albedo.generation, asset.normal.index, asset.normal.generation,
-		asset.metallicRoughness.index, asset.metallicRoughness.generation, asset.occlusion.index,
-		asset.occlusion.generation, asset.emissive.index, asset.emissive.generation,
-		std::to_string(asset.baseColorFactor.r) + " " + std::to_string(asset.baseColorFactor.g) + " " +
-			std::to_string(asset.baseColorFactor.b) + " " + std::to_string(asset.baseColorFactor.a),
-		asset.metallicFactor, asset.roughnessFactor,
-		std::to_string(asset.emissiveFactor.r) + " " + std::to_string(asset.emissiveFactor.g), asset.normalScale,
-		asset.occlusionStrength, asset.alphaCutoff, (uint8_t)asset.alphaMode, asset.doubleSided);
-	spdlog::info("=== Parsing complete");
+	// std::optional<std::tuple<std::string, TextureAsset>> optMatT = LoadTexture("Texture:test", resourceManager);
+	// if (!optMatT) {
+	// 	spdlog::error("Optional is null 2 =_)");
+	// 	return 0;
+	// }
+	// auto& [idT, assetT] = *optMatT;
+	// assetManagers.texture.PushResource(idT, std::move(assetT));
+
+	// spdlog::info("=== Parsing material");
+	// std::optional<std::tuple<std::string, MaterialAsset>> optMat =
+	// 	LoadMaterial("Material:test", resourceManager, assetManagers);
+	// if (!optMat) {
+	// 	spdlog::error("Optional is null 2 =_)");
+	// 	return 0;
+	// }
+	// auto& [id, asset] = *optMat;
+
+	// spdlog::info(
+	// 	"albedo {} g{}\nnormal {} g{}\nmetallicRoughness {} g{}\nocclusion {} g{}\nemissive {} g{}\nbaseColorFactor "
+	// 	"{}\nmetallicFactor {}\nroughnessFactor {}\nemissiveFactor {}\nnormalScale {}\nocclusionStrength "
+	// 	"{}\nalphaCutoff {}\nalphaMode {}\ndoubleSided {}",
+	// 	asset.albedo.index, asset.albedo.generation, asset.normal.index, asset.normal.generation,
+	// 	asset.metallicRoughness.index, asset.metallicRoughness.generation, asset.occlusion.index,
+	// 	asset.occlusion.generation, asset.emissive.index, asset.emissive.generation,
+	// 	std::to_string(asset.baseColorFactor.r) + " " + std::to_string(asset.baseColorFactor.g) + " " +
+	// 		std::to_string(asset.baseColorFactor.b) + " " + std::to_string(asset.baseColorFactor.a),
+	// 	asset.metallicFactor, asset.roughnessFactor,
+	// 	std::to_string(asset.emissiveFactor.r) + " " + std::to_string(asset.emissiveFactor.g), asset.normalScale,
+	// 	asset.occlusionStrength, asset.alphaCutoff, (uint8_t)asset.alphaMode, asset.doubleSided);
+	// spdlog::info("=== Parsing complete");
 
 	// // Graphics test
 	// std::shared_ptr<Medae::Graphics::WindowFacade> window =

@@ -1,10 +1,11 @@
 #include "FileHandler.hpp"
 
+#include <utility>
 #include <cstddef>
 #include <fstream>
-#include <spdlog/spdlog.h>
 #include <string>
-#include <utility>
+
+#include "Utils/LoggingMacros.hpp"
 
 using namespace Medae::Assets;
 
@@ -13,7 +14,7 @@ FileHandler::FileHandler(std::fstream&& file, const std::string& path) noexcept 
 	m_file.exceptions(std::ios::goodbit);
 
 	if (!m_file.is_open()) {
-		spdlog::error("FileHandler: stream is not open: {}", m_path);
+		SPD_ERRORM("FileHandler: stream is not open: {}", m_path);
 		return;
 	}
 }

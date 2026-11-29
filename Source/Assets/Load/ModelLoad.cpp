@@ -25,29 +25,29 @@ constexpr std::uint32_t kNoParent = static_cast<std::uint32_t>(-1);
 inline bool ParseHeader(std::string_view line, const std::string& id, const std::string& path, std::string& outName)
 {
 	if (line.empty()) {
-		spdlog::error("Model: missing 'n <version> <name>' header (path '{}')", path);
+		SPD_ERRORM("Model: missing 'n <version> <name>' header (path '{}')", path);
 		return false;
 	}
 	const auto tokensOpt = Medae::Utils::SplitRespectQuotes(line);
 	if (!tokensOpt) {
-		spdlog::error("Model: failed to tokenize header (path '{}')", path);
+		SPD_ERRORM("Model: failed to tokenize header (path '{}')", path);
 		return false;
 	}
 	const auto& tokens = *tokensOpt;
 	if (tokens.size() != 3) {
-		spdlog::error("Model has no 'n <version> <name>' header, got {} token(s) (path '{}')", tokens.size(), path);
+		SPD_ERRORM("Model has no 'n <version> <name>' header, got {} token(s) (path '{}')", tokens.size(), path);
 		return false;
 	}
 	if (tokens[0] != "n") {
-		spdlog::error("Model header must start with 'n', got '{}' (path '{}')", tokens[0], path);
+		SPD_ERRORM("Model header must start with 'n', got '{}' (path '{}')", tokens[0], path);
 		return false;
 	}
 	if (tokens[1] != MMOD_VERSION) {
-		spdlog::error("Model has version '{}', but only '{}' is supported (path '{}')", tokens[1], MMOD_VERSION, path);
+		SPD_ERRORM("Model has version '{}', but only '{}' is supported (path '{}')", tokens[1], MMOD_VERSION, path);
 		return false;
 	}
 	if (tokens[2] != id) {
-		spdlog::warn("Model header name '{}' differs from id '{}' (path '{}')", tokens[2], id, path);
+		SPD_WARNM("Model header name '{}' differs from id '{}' (path '{}')", tokens[2], id, path);
 	}
 	outName = tokens[2];
 	return true;
@@ -88,7 +88,7 @@ std::optional<std::tuple<std::string, ModelAsset>> LoadModel(
 {
 	auto fileOpt = manager.GetFile(id);
 	if (!fileOpt) {
-		spdlog::error("LoadModel: no file registered for model id '{}'", id);
+		spdlog::error("No file registered for model id '{}'", id);
 		return std::nullopt;
 	}
 	FileHandler& file = *fileOpt;
@@ -120,7 +120,7 @@ std::optional<std::tuple<std::string, ModelAsset>> LoadModel(
 
 		const auto tokensOpt = Medae::Utils::SplitRespectQuotes(clean);
 		if (!tokensOpt) {
-			spdlog::error("LoadModel: failed to tokenize line (path '{}', line {})", path, lineNumber);
+			SPD_ERRORM("Failed to tokenize line (path '{}', line {})", path, lineNumber);
 			return std::nullopt;
 		}
 		const auto& tokens = *tokensOpt;
@@ -130,20 +130,20 @@ std::optional<std::tuple<std::string, ModelAsset>> LoadModel(
 		const std::string& keyword = tokens[0];
 
 		if (keyword == "n") {
-			spdlog::error("LoadModel: unexpected second 'n' header in body (path '{}', line {})", path, lineNumber);
+			SPD_ERRORM("Unexpected second 'n' header in body (path '{}', line {})", path, lineNumber);
 			return std::nullopt;
 		}
 
 		auto expectArgs = [&](std::size_t n) -> bool {
 			if (tokens.size() != n + 1) {
-				spdlog::error("LoadModel: '{}' expects {} arg(s), got {} (path '{}', line {})", keyword, n,
+				SPD_ERRORM("'{}' expects {} arg(s), got {} (path '{}', line {})", keyword, n,
 					tokens.size() - 1, path, lineNumber);
 				return false;
 			}
 			return true;
 		};
 		auto reportBad = [&](std::string_view what) {
-			spdlog::error("LoadModel: bad {} (path '{}', line {})", what, path, lineNumber);
+			SPD_ERRORM("Bad {} (path '{}', line {})", what, path, lineNumber);
 		};
 
 		if (keyword == "m") {
@@ -166,7 +166,7 @@ std::optional<std::tuple<std::string, ModelAsset>> LoadModel(
 			}
 			const auto fileId = static_cast<std::uint32_t>(fileIdLL);
 			if (fileIdToArrayPos.count(fileId)) {
-				spdlog::error("LoadModel: duplicate node id '{}' (path '{}', line {})", fileId, path, lineNumber);
+				SPD_ERRORM("Duplicate node id '{}' (path '{}', line {})", fileId, path, lineNumber);
 				return std::nullopt;
 			}
 
@@ -191,7 +191,7 @@ std::optional<std::tuple<std::string, ModelAsset>> LoadModel(
 				}
 				const auto it = fileIdToArrayPos.find(static_cast<std::uint32_t>(parentIdLL));
 				if (it == fileIdToArrayPos.end()) {
-					spdlog::error("LoadModel: node parent id '{}' not defined yet (path '{}', line {})", tokens[11],
+					SPD_ERRORM("Node parent id '{}' not defined yet (path '{}', line {})", tokens[11],
 						path, lineNumber);
 					return std::nullopt;
 				}
@@ -213,7 +213,7 @@ std::optional<std::tuple<std::string, ModelAsset>> LoadModel(
 				return std::nullopt;
 			}
 			if (model.nodes.empty()) {
-				spdlog::error("LoadModel: 'i' without preceding 'o' node (path '{}', line {})", path, lineNumber);
+				SPD_ERRORM("'i' without preceding 'o' node (path '{}', line {})", path, lineNumber);
 				return std::nullopt;
 			}
 			const std::string meshName = Unquote(tokens[1]); // name is informational (no field in Mesh)
@@ -224,12 +224,12 @@ std::optional<std::tuple<std::string, ModelAsset>> LoadModel(
 			model.nodes.back().meshIndices.push_back(meshIdx);
 			currentMeshIdx = meshIdx;
 			haveCurrentMesh = true;
-			spdlog::debug("LoadModel: mesh '{}' -> index {} (path '{}')", meshName, meshIdx, path);
+			SPD_DEBUGM("Mesh '{}' -> index {} (path '{}')", meshName, meshIdx, path);
 			continue;
 		}
 
 		if (!haveCurrentMesh) {
-			spdlog::error("LoadModel: '{}' outside of a mesh (path '{}', line {})", keyword, path, lineNumber);
+			SPD_ERRORM("'{}' outside of a mesh (path '{}', line {})", keyword, path, lineNumber);
 			return std::nullopt;
 		}
 		Mesh& mesh = model.meshs[currentMeshIdx];
@@ -292,26 +292,26 @@ std::optional<std::tuple<std::string, ModelAsset>> LoadModel(
 			continue;
 		}
 
-		spdlog::warn("LoadModel: unknown keyword '{}' (path '{}', line {})", keyword, path, lineNumber);
+		SPD_WARNM("Unknown keyword '{}' (path '{}', line {})", keyword, path, lineNumber);
 	}
 
 	if (model.meshs.empty()) {
-		spdlog::warn("LoadModel: model '{}' contains no meshes (path '{}')", headerName, path);
+		SPD_WARNM("Model '{}' contains no meshes (path '{}')", headerName, path);
 	}
 	if (!sawMaterial) {
-		spdlog::warn("LoadModel: model '{}' has no 'm' material line (path '{}')", headerName, path);
+		SPD_WARNM("Model '{}' has no 'm' material line (path '{}')", headerName, path);
 	}
 	for (std::size_t i = 0; i < model.meshs.size(); ++i) {
 		const Mesh& mesh = model.meshs[i];
 		if (mesh.vertices.size() != mesh.uvs.size()) {
-			spdlog::warn("LoadModel: mesh {} has {} vertices but {} uvs (path '{}')", i, mesh.vertices.size(),
+			SPD_WARNM("Mesh {} has {} vertices but {} uvs (path '{}')", i, mesh.vertices.size(),
 				mesh.uvs.size(), path);
 		}
 		for (const auto& tri : mesh.indices) {
 			const std::uint32_t maxIdx =
 				mesh.vertices.empty() ? 0 : static_cast<std::uint32_t>(mesh.vertices.size() - 1);
 			if (mesh.vertices.empty() || tri.x > maxIdx || tri.y > maxIdx || tri.z > maxIdx) {
-				spdlog::error("LoadModel: mesh {} has out-of-range triangle index (path '{}')", i, path);
+				SPD_ERRORM("Mesh {} has out-of-range triangle index (path '{}')", i, path);
 				return std::nullopt;
 			}
 		}

@@ -10,7 +10,7 @@
 #include <vector>
 
 namespace Medae::Graphics {
-class VulkanRender;
+class RendererFacade;
 }
 
 namespace Medae::Assets {
@@ -20,11 +20,7 @@ public:
 	AssetType getType() noexcept override;
 	uint32_t getWidth() noexcept;
 	uint32_t getHeight() noexcept;
-	void uploadToGPU(const Graphics::VulkanRender& render) noexcept;
-	void dropFromCPU() noexcept;
-	void dropFromGPU(const Graphics::VulkanRender& render) noexcept;
-	const std::vector<Color4>& getCPUTexture() noexcept;
-	const Diligent::ITextureView* getGPUTexture() noexcept;
+	const std::vector<Color4>& getTexture() noexcept;
 	uint32_t getMipLevels() noexcept;
 
 	TextureAsset() noexcept = default;

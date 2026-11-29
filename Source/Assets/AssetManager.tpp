@@ -2,8 +2,7 @@
 
 #include "AssetManager.hpp"
 #include "AssetTraits.hpp"
-#include "Assets/AssetHandle.hpp"
-#include <spdlog/spdlog.h>
+#include "Utils/LoggingMacros.hpp"
 
 using namespace Medae::Assets;
 
@@ -62,7 +61,7 @@ const THandle AssetManager<TAsset, THandle>::Get(const std::string& id) const no
 		const AssetSlot<TAsset>& slot = m_slots[it->second];
 		return THandle(slot.GetGeneration(), it->second);
 	} else {
-		spdlog::warn("AssetManager::Get: could not find a resource (id '{}')", id);
+		SPD_WARNM("Could not find a resource (id '{}')", id);
 		return THandle{0, 0};
 	}
 }
@@ -81,19 +80,19 @@ template<typename TAsset, typename THandle>
 TAsset& AssetManager<TAsset, THandle>::GetResource(const THandle& handle) noexcept
 {
 	if (handle.generation == 0) {
-		spdlog::warn("AssetManager::Get: Handle has invalid index {}", handle.index);
+		SPD_WARNM("Handle has invalid index {}", handle.index);
 		return getFallBackResource(AssetTraits<TAsset>::CreateFallback());
 	}
 	auto it = m_slots.find(handle.index);
 	if (it != m_slots.end()) {
 		const AssetSlot<TAsset>& assetSlot = it->second;
 		if (assetSlot.GetGeneration() != handle.generation) {
-			spdlog::warn("AssetManager::Get: Handle outdated {}", handle.index);
+			SPD_WARNM("Handle outdated {}", handle.index);
 			return getFallBackResource(AssetTraits<TAsset>::CreateFallback());
 		}
 		assetSlot.GetResource();
 	} else {
-		spdlog::warn("AssetManager::Get: could not find a resource (index {})", handle.index);
+		SPD_WARNM("Could not find a resource (index {})", handle.index);
 		return getFallBackResource(AssetTraits<TAsset>::CreateFallback());
 	}
 }
